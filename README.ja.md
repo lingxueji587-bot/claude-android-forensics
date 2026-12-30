@@ -4,6 +4,8 @@
 
 言語：[简体中文](README.md) ｜ [English](README.en.md) ｜ [日本語](README.ja.md) ｜ [한국어](README.ko.md)
 
+🌐 オンライン版（多言語、GitHub Pages）：[lingxueji587-bot.github.io/claude-android-forensics](https://lingxueji587-bot.github.io/claude-android-forensics/)
+
 Claude for Android（`com.anthropic.claude`）**1.261225.19** の静的解析レポート：どの端末情報・システム設定を読み取り、第三者の Sift Science や Anthropic のエンドポイントへ何を送信し、デバイス整合性とトラステッドデバイスの仕組みがどう動くかを整理したものです。
 
 > **静的解析のみ**：APK は実行せず、通信のキャプチャも行わず、アカウントにもログインしていません。結論はサンプル 1.261225.19 にのみ適用されます。

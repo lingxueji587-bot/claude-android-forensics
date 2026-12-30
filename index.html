@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude for Android 1.261225.19 — Static Reverse Engineering Report</title>
+<meta name="description" content="Static reverse engineering of Claude for Android 1.261225.19: Sift telemetry, device identifiers, Play Integrity, trusted devices, login/session flows.">
+<style>
+:root{--bg:#0d1117;--fg:#e6edf3;--mut:#8b949e;--card:#161b22;--line:#30363d;--acc:#58a6ff;--acc2:#3fb950}
+@media (prefers-color-scheme:light){:root{--bg:#ffffff;--fg:#1f2328;--mut:#656d76;--card:#f6f8fa;--line:#d0d7de;--acc:#0969da;--acc2:#1a7f37}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.brand{font-weight:700;font-size:15px;letter-spacing:.2px}.brand span{color:var(--mut);font-weight:400}
+.langs{display:flex;flex-wrap:wrap;gap:8px}
+.langs button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 14px;border-radius:999px;font-size:14px;line-height:1.4}
+.langs button[aria-selected=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+h1{font-size:clamp(24px,3.6vw,38px);line-height:1.2;margin:26px 0 6px;letter-spacing:-.5px}
+.sub{color:var(--mut);font-size:15px;margin-bottom:18px}
+.panel{display:none}.panel.on{display:block}
+.warn{border-left:3px solid var(--acc);background:var(--card);padding:10px 14px;border-radius:6px;margin:14px 0;font-size:15px}
+h2{font-size:19px;margin:30px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 6px}
+th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+th{background:var(--card);font-weight:600;white-space:nowrap}
+code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1px 4px;word-break:break-all}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+ul.sample{font-size:14px;padding-left:20px}ul.sample li{margin:4px 0;word-break:break-word}
+.note{font-size:13px;color:var(--mut)}
+footer{margin-top:42px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.files a{font-weight:600}
+@media (max-width:640px){table{font-size:13px}th,td{padding:6px 7px}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div class="brand">Claude for Android 1.261225.19 <span>· static analysis · com.anthropic.claude</span></div>
+<nav class="langs" role="tablist" aria-label="Language">
+<button role="tab" data-lang="zh" aria-selected="true">简体中文</button>
+<button role="tab" data-lang="en" aria-selected="false">English</button>
+<button role="tab" data-lang="ja" aria-selected="false">日本語</button>
+<button role="tab" data-lang="ko" aria-selected="false">한국어</button>
+</nav></header>
+<main class="panel on" id="p-zh" lang="zh-CN" role="tabpanel">
+<h1>Claude for Android 1.261225.19 静态逆向报告</h1>
+<div class="sub">设备标识 · Sift 遥测 · Play Integrity · 可信设备</div>
+<p>对 Claude for Android（<code>com.anthropic.claude</code>）<strong>1.261225.19</strong> 的静态逆向整理：它读取了哪些设备与系统设置、向第三方（Sift Science）和自家接口上报了什么、设备完整性与可信设备链路如何工作。</p>
+<div class="warn"><strong>只做静态分析</strong>：未运行 APK、未抓包、未登录账号；结论只对样本 1.261225.19 成立。</div>
+<h2>样本</h2><ul class="sample">
+<li>包名 <code>com.anthropic.claude</code>，versionName <code>1.261225.19</code>，versionCode <code>26122519</code>，minSdk 32，targetSdk 37，7 个 dex。</li>
+<li>base APK <code>com.anthropic.claude.apk</code>：74,580,226 B，SHA-256 <code>93dc21c5c5c0d602cb066989fc3d101b722c794286a9c0a7a090f50bde80202e</code>。</li>
+<li>来源 XAPK：40,383,675 B，SHA-256 <code>026844e3ed4c4eb844d271b688b34f72d07d12db8c3ddbf3ae59401fae9db2b2</code>，另含 <code>config.armeabi_v7a.apk</code>（6,525,892 B）与 <code>config.xhdpi.apk</code>（49,015 B）。</li>
+</ul>
+<h2>结论速览</h2><table><thead><tr>
+<th>类别</th>
+<th>发现</th>
+<th>关键代码位置</th>
+</tr></thead><tbody>
+<tr><td>第三方设备风控 SDK</td><td><strong>Sift Science</strong>（<code>com.anthropic.claude.sift</code>，<code>sdk_version="1.3.1"</code>）：上报设备属性 + App 状态到 <code>https://api3.siftscience.com/</code> → <code>v3/accounts/{account}/mobile_events</code>（JSON → gzip）</td><td><code>i80\h.java:340</code>、<code>k24\q.java:131</code>、<code>k24\d.java</code>、<code>k24\b.java</code>、<code>k24\h.java</code></td></tr>
+<tr><td>设备完整性</td><td><strong>Play Integrity</strong> 令牌：登录（MagicLink / Google / Google Mobile）、购买、积分领取、会话重认证均带 <code>play_integrity_token</code></td><td><code>i13\bb.java:214-251</code>、<code>f93\h.java:83</code>、<code>d11\h.java:7</code>、<code>d27\b3.java:5</code></td></tr>
+<tr><td>设备绑定 / 可信设备</td><td>Android Keystore（StrongBox → TEE 降级）密钥证明；<code>auth/trusted_devices</code> 注册、<code>auth/session_reattest/device_key</code>、<code>rotate_reattest</code>；Cookie <code>__Host-ant_trusted_device</code></td><td><code>d77\st.java:251</code>、<code>j60\cw.java:1783,1790,417,431</code>、<code>j60\cv.java:37</code>、<code>j60\c3.java</code></td></tr>
+<tr><td>系统设置读取</td><td><code>android_id</code>、<code>adb_enabled</code>、<code>boot_count</code>、<code>navigation_mode</code>、<code>power_button_long_press</code>、<code>claude_api_server</code> 等 15+ 项</td><td><code>d42\fm.java:66-236</code>、<code>d63\f.java:136</code> 等（见 REPORT.md §6）</td></tr>
+<tr><td>遥测</td><td>Sentry DSN 硬编码；Datadog RUM 基础设施存在</td><td><code>j56\c4.java:191</code>、<code>d43\bk.java:741</code></td></tr>
+<tr><td>未观测</td><td>无 OAID / AdvertisingId / IMEI / MAC / 位置 / getInstalledPackages 的直接调用（源码层 grep）</td><td>REPORT.md §8</td></tr>
+</tbody></table>
+<h2>报告结构</h2><p class="note">以下文件均托管在本仓库（GitHub 上渲染）。</p><table class="files"><thead><tr><th>文件</th><th>内容</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/README.md">README.md</a></td><td>中文简介（本页同源）</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/REPORT.md">REPORT.md</a></td><td>主报告（531 行）：结论速览、样本校验、Manifest 要点、Sift、可信设备 / Play Integrity、Sentry / Datadog、系统设置读取清单、未观测 / UNKNOWN、产物与复现</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block2_trusted_device.md">block2_trusted_device.md</a></td><td>块 2 · 可信设备再认证：5 个端点顺序、Keystore 别名 / 算法 / StrongBox 回退、本地持久化与自愈</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block3_play_integrity.md">block3_play_integrity.md</a></td><td>块 3 · Play Integrity 链路：Classic / Standard 双通道、requestHash、云项目号 90637372055、远端开关、失败降级、hcaptcha 字段</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block4_login_session.md">block4_login_session.md</a></td><td>块 4 · 登录 / 会话链路：auth/send_magic_link → auth/verify_magic_link 等三步流程、DTO、Cookie 落盘、再认证入口</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block5_signals.md">block5_signals.md</a></td><td>块 5 · 设备信号注册表：h44.l 29 个 case、f47.dp3.B4 44 个注册 key、h47.z.B 唯一调用方</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block6_sift_payload.md">block6_sift_payload.md</a></td><td>块 6 · Sift 事件 payload：两种事件、数据模型、android_id / user_id 来源、开关链与上报时序</td></tr>
+</tbody></table>
+<h2>方法</h2><p>jadx 1.5.7 全量反编译（69,967 个 .java，rc=3，1,419 处错误）+ 单类 --show-bad-code 补解 + androguard 4.1.4 字节码核对（分支、switch、指令索引）。每个结论标到 类名:行号 或字节码指令索引。</p>
+<h2>边界与未解项</h2><p>纯静态分析：无网络侧证据、无运行时验证；「未观测」只表示静态源码中未发现，不代表运行时一定不存在。各分块 UNKNOWN 列表原样保留。报告中出现的 Google API key 与 Sentry DSN 均为 APK 内嵌字符串，仅用于证据定位。</p>
+</main>
+<main class="panel" id="p-en" lang="en" role="tabpanel">
+<h1>Claude for Android 1.261225.19 — Static Reverse Engineering Report</h1>
+<div class="sub">Device identifiers · Sift telemetry · Play Integrity · Trusted devices</div>
+<p>A static analysis of Claude for Android (<code>com.anthropic.claude</code>) <strong>1.261225.19</strong>: what device and system settings it reads, what it reports to a third party (Sift Science) and to Anthropic's own endpoints, and how device integrity and trusted-device flows work.</p>
+<div class="warn"><strong>Static analysis only</strong>: the APK was not run, no traffic was captured, no account was used. Findings apply to sample 1.261225.19 only.</div>
+<h2>Sample</h2><ul class="sample">
+<li>Package <code>com.anthropic.claude</code>, versionName <code>1.261225.19</code>, versionCode <code>26122519</code>, minSdk 32, targetSdk 37, 7 dex files.</li>
+<li>Base APK <code>com.anthropic.claude.apk</code>: 74,580,226 B, SHA-256 <code>93dc21c5c5c0d602cb066989fc3d101b722c794286a9c0a7a090f50bde80202e</code>.</li>
+<li>From XAPK: 40,383,675 B, SHA-256 <code>026844e3ed4c4eb844d271b688b34f72d07d12db8c3ddbf3ae59401fae9db2b2</code>; also contains <code>config.armeabi_v7a.apk</code> (6,525,892 B) and <code>config.xhdpi.apk</code> (49,015 B).</li>
+</ul>
+<h2>Key findings</h2><table><thead><tr>
+<th>Area</th>
+<th>Finding</th>
+<th>Key location</th>
+</tr></thead><tbody>
+<tr><td>Third-party risk SDK</td><td><strong>Sift Science</strong> (<code>com.anthropic.claude.sift</code>, <code>sdk_version="1.3.1"</code>): device properties + app state reported to <code>https://api3.siftscience.com/</code> → <code>v3/accounts/{account}/mobile_events</code> (JSON → gzip)</td><td><code>i80\h.java:340</code>, <code>k24\q.java:131</code>, <code>k24\d.java</code></td></tr>
+<tr><td>Device integrity</td><td><strong>Play Integrity</strong> tokens: sent on sign-in (MagicLink / Google / Google Mobile), purchases, credit claims and session re-attestation as <code>play_integrity_token</code></td><td><code>i13\bb.java:214-251</code>, <code>f93\h.java:83</code>, <code>d11\h.java:7</code>, <code>d27\b3.java:5</code></td></tr>
+<tr><td>Device binding / trusted devices</td><td>Android Keystore (StrongBox → TEE fallback) key attestation; <code>auth/trusted_devices</code>, <code>auth/session_reattest/device_key</code>, <code>rotate_reattest</code>; cookie <code>__Host-ant_trusted_device</code></td><td><code>d77\st.java:251</code>, <code>j60\cw.java:1783,1790,417,431</code>, <code>j60\cv.java:37</code>, <code>j60\c3.java</code></td></tr>
+<tr><td>System settings reads</td><td><code>android_id</code>, <code>adb_enabled</code>, <code>boot_count</code>, <code>navigation_mode</code>, <code>power_button_long_press</code>, <code>claude_api_server</code>, and 15+ more</td><td><code>d42\fm.java:66-236</code>, <code>d63\f.java:136</code> (see REPORT.md §6)</td></tr>
+<tr><td>Telemetry</td><td>Hard-coded Sentry DSN; Datadog RUM infrastructure present</td><td><code>j56\c4.java:191</code>, <code>d43\bk.java:741</code></td></tr>
+<tr><td>Not observed</td><td>No direct calls to OAID / AdvertisingId / IMEI / MAC / location / getInstalledPackages (source-level grep)</td><td>REPORT.md §8</td></tr>
+</tbody></table>
+<h2>Report layout</h2><p class="note">All files below live in this repository and render on GitHub.</p><table class="files"><thead><tr><th>File</th><th>Content</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/README.en.md">README.en.md</a></td><td>English overview</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/REPORT.md">REPORT.md</a></td><td>Main report (531 lines, Chinese): findings, sample verification, manifest highlights, Sift, trusted devices / Play Integrity, Sentry / Datadog, settings-read inventory, UNKNOWNs, reproduction</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block2_trusted_device.md">block2_trusted_device.md</a></td><td>Block 2 · Trusted-device re-attestation: endpoint order, Keystore aliases / algorithms / StrongBox fallback, local persistence</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block3_play_integrity.md">block3_play_integrity.md</a></td><td>Block 3 · Play Integrity: Classic / Standard channels, requestHash, cloud project number 90637372055, remote flags, failure degradation, hcaptcha fields</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block4_login_session.md">block4_login_session.md</a></td><td>Block 4 · Login / session: send_magic_link → verify_magic_link flow, DTOs, cookie storage, re-attestation entry points</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block5_signals.md">block5_signals.md</a></td><td>Block 5 · Device signal registry: 29 cases in h44.l, 44 registered keys in f47.dp3.B4, the single caller h47.z.B</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block6_sift_payload.md">block6_sift_payload.md</a></td><td>Block 6 · Sift event payload: two event types, data model, android_id / user_id sources, opt-out chain, upload timing</td></tr>
+</tbody></table>
+<h2>Method</h2><p>jadx 1.5.7 full decompilation (69,967 .java files, rc=3, 1,419 errors) + single-class --show-bad-code re-decompilation + androguard 4.1.4 bytecode verification. Every claim cites class:line or a bytecode instruction index.</p>
+<h2>Scope and unknowns</h2><p>Static only: no network-side or runtime evidence. "Not observed" means not found in static source, not proof of absence at runtime. UNKNOWN lists from each block are kept as-is. The Google API key and Sentry DSN quoted in reports are strings embedded in the public APK, kept for evidence traceability.</p>
+</main>
+<main class="panel" id="p-ja" lang="ja" role="tabpanel">
+<h1>Claude for Android 1.261225.19 静的リバースエンジニアリング報告</h1>
+<div class="sub">端末識別子 · Sift テレメトリ · Play Integrity · トラステッドデバイス</div>
+<p>Claude for Android（<code>com.anthropic.claude</code>）<strong>1.261225.19</strong> の静的解析レポート：どの端末情報・システム設定を読み取り、第三者の Sift Science や Anthropic のエンドポイントへ何を送信し、デバイス整合性とトラステッドデバイスの仕組みがどう動くかを整理しています。</p>
+<div class="warn"><strong>静的解析のみ</strong>：APK は実行せず、通信のキャプチャも行わず、アカウントにもログインしていません。結論はサンプル 1.261225.19 にのみ適用されます。</div>
+<h2>サンプル</h2><ul class="sample">
+<li>パッケージ <code>com.anthropic.claude</code>、versionName <code>1.261225.19</code>、versionCode <code>26122519</code>、minSdk 32、targetSdk 37、dex 7 個。</li>
+<li>base APK <code>com.anthropic.claude.apk</code>：74,580,226 B、SHA-256 <code>93dc21c5c5c0d602cb066989fc3d101b722c794286a9c0a7a090f50bde80202e</code>。</li>
+<li>元の XAPK：40,383,675 B、SHA-256 <code>026844e3ed4c4eb844d271b688b34f72d07d12db8c3ddbf3ae59401fae9db2b2</code>。<code>config.armeabi_v7a.apk</code>（6,525,892 B）と <code>config.xhdpi.apk</code>（49,015 B）も同梱。</li>
+</ul>
+<h2>主要な発見</h2><table><thead><tr>
+<th>分野</th>
+<th>内容</th>
+<th>主なコード位置</th>
+</tr></thead><tbody>
+<tr><td>第三者リスク SDK</td><td><strong>Sift Science</strong>（<code>com.anthropic.claude.sift</code>、<code>sdk_version="1.3.1"</code>）：端末属性とアプリ状態を <code>https://api3.siftscience.com/</code> → <code>v3/accounts/{account}/mobile_events</code> へ送信（JSON → gzip）</td><td><code>i80\h.java:340</code>、<code>k24\q.java:131</code></td></tr>
+<tr><td>デバイス整合性</td><td><strong>Play Integrity</strong> トークン：ログイン（MagicLink / Google / Google Mobile）、購入、クレジット受取、セッション再認証で <code>play_integrity_token</code> を付与</td><td><code>i13\bb.java:214-251</code>、<code>f93\h.java:83</code>、<code>d11\h.java:7</code>、<code>d27\b3.java:5</code></td></tr>
+<tr><td>デバイス紐付け / トラステッドデバイス</td><td>Android Keystore（StrongBox → TEE フォールバック）の鍵証明、<code>auth/trusted_devices</code> 登録、<code>auth/session_reattest/device_key</code>、<code>rotate_reattest</code>、Cookie <code>__Host-ant_trusted_device</code></td><td><code>d77\st.java:251</code>、<code>j60\cw.java:1783,1790,417,431</code></td></tr>
+<tr><td>システム設定の読み取り</td><td><code>android_id</code>、<code>adb_enabled</code>、<code>boot_count</code>、<code>navigation_mode</code>、<code>power_button_long_press</code>、<code>claude_api_server</code> など 15 項目以上</td><td><code>d42\fm.java:66-236</code>、<code>d63\f.java:136</code>（REPORT.md §6 参照）</td></tr>
+<tr><td>テレメトリ</td><td>Sentry DSN がハードコード、Datadog RUM の基盤あり</td><td><code>j56\c4.java:191</code>、<code>d43\bk.java:741</code></td></tr>
+<tr><td>未観測</td><td>OAID / AdvertisingId / IMEI / MAC / 位置情報 / getInstalledPackages の直接呼び出しはソース上なし</td><td>REPORT.md §8</td></tr>
+</tbody></table>
+<h2>レポート構成</h2><p class="note">以下のファイルはすべてこのリポジトリにあり、GitHub 上で表示されます。</p><table class="files"><thead><tr><th>ファイル</th><th>内容</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/README.ja.md">README.ja.md</a></td><td>日本語概要</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/REPORT.md">REPORT.md</a></td><td>主報告（531 行、中国語）：主要な発見、サンプル検証、Manifest 要点、Sift、トラステッドデバイス / Play Integrity、Sentry / Datadog、設定読み取り一覧、UNKNOWN、再現手順</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block2_trusted_device.md">block2_trusted_device.md</a></td><td>ブロック 2 · トラステッドデバイス再認証：5 エンドポイントの順序、Keystore 別名 / アルゴリズム / StrongBox フォールバック、ローカル永続化</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block3_play_integrity.md">block3_play_integrity.md</a></td><td>ブロック 3 · Play Integrity：Classic / Standard の 2 チャネル、requestHash、クラウドプロジェクト番号 90637372055、リモートフラグ、失敗時の縮退、hcaptcha フィールド</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block4_login_session.md">block4_login_session.md</a></td><td>ブロック 4 · ログイン / セッション：send_magic_link → verify_magic_link の 3 ステップ、DTO、Cookie 保存、再認証エントリ</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block5_signals.md">block5_signals.md</a></td><td>ブロック 5 · 端末シグナルレジストリ：h44.l の 29 ケース、f47.dp3.B4 の 44 登録キー、h47.z.B が唯一の呼び出し元</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block6_sift_payload.md">block6_sift_payload.md</a></td><td>ブロック 6 · Sift イベント payload：2 種類のイベント、データモデル、android_id / user_id の取得元、オプトアウト連鎖、送信タイミング</td></tr>
+</tbody></table>
+<h2>方法</h2><p>jadx 1.5.7 全量デコンパイル（69,967 ファイル、rc=3、エラー 1,419 件）＋単一クラス --show-bad-code 再デコンパイル＋ androguard 4.1.4 バイトコード照合。各結論に クラス:行番号 または命令インデックスを付記。</p>
+<h2>範囲と未解決項目</h2><p>静的解析のみで、通信キャプチャや実行時の証拠はありません。「未観測」は静的ソース上で見つからなかったことを意味し、実行時に存在しない証明ではありません。各ブロックの UNKNOWN はそのまま残しています。</p>
+</main>
+<main class="panel" id="p-ko" lang="ko" role="tabpanel">
+<h1>Claude for Android 1.261225.19 정적 리버스 엔지니어링 보고서</h1>
+<div class="sub">기기 식별자 · Sift 텔레메트리 · Play Integrity · 신뢰 기기(Trusted Device)</div>
+<p>Claude for Android(<code>com.anthropic.claude</code>) <strong>1.261225.19</strong> 정적 분석 보고서입니다. 앱이 어떤 기기 정보와 시스템 설정을 읽는지, 제3자(Sift Science)와 자체 엔드포인트로 무엇을 보고하는지, 기기 무결성과 신뢰 기기 흐름이 어떻게 동작하는지 정리했습니다.</p>
+<div class="warn"><strong>정적 분석만 수행</strong>: APK를 실행하지 않았고, 트래픽 캡처도 하지 않았으며, 계정 로그인도 하지 않았습니다. 결론은 샘플 1.261225.19에만 적용됩니다.</div>
+<h2>샘플</h2><ul class="sample">
+<li>패키지 <code>com.anthropic.claude</code>, versionName <code>1.261225.19</code>, versionCode <code>26122519</code>, minSdk 32, targetSdk 37, dex 7개.</li>
+<li>base APK <code>com.anthropic.claude.apk</code>: 74,580,226 B, SHA-256 <code>93dc21c5c5c0d602cb066989fc3d101b722c794286a9c0a7a090f50bde80202e</code>.</li>
+<li>원본 XAPK: 40,383,675 B, SHA-256 <code>026844e3ed4c4eb844d271b688b34f72d07d12db8c3ddbf3ae59401fae9db2b2</code>; <code>config.armeabi_v7a.apk</code>(6,525,892 B), <code>config.xhdpi.apk</code>(49,015 B) 포함.</li>
+</ul>
+<h2>핵심 발견</h2><table><thead><tr>
+<th>영역</th>
+<th>내용</th>
+<th>주요 코드 위치</th>
+</tr></thead><tbody>
+<tr><td>제3자 리스크 SDK</td><td><strong>Sift Science</strong>(<code>com.anthropic.claude.sift</code>, <code>sdk_version="1.3.1"</code>): 기기 속성과 앱 상태를 <code>https://api3.siftscience.com/</code> → <code>v3/accounts/{account}/mobile_events</code>로 전송(JSON → gzip)</td><td><code>i80\h.java:340</code>, <code>k24\q.java:131</code></td></tr>
+<tr><td>기기 무결성</td><td><strong>Play Integrity</strong> 토큰: 로그인(MagicLink / Google / Google Mobile), 구매, 크레딧 수령, 세션 재인증 시 <code>play_integrity_token</code> 첨부</td><td><code>i13\bb.java:214-251</code>, <code>f93\h.java:83</code>, <code>d11\h.java:7</code>, <code>d27\b3.java:5</code></td></tr>
+<tr><td>기기 바인딩 / 신뢰 기기</td><td>Android Keystore(StrongBox → TEE 폴백) 키 증명, <code>auth/trusted_devices</code> 등록, <code>auth/session_reattest/device_key</code>, <code>rotate_reattest</code>, 쿠키 <code>__Host-ant_trusted_device</code></td><td><code>d77\st.java:251</code>, <code>j60\cw.java:1783,1790,417,431</code></td></tr>
+<tr><td>시스템 설정 읽기</td><td><code>android_id</code>, <code>adb_enabled</code>, <code>boot_count</code>, <code>navigation_mode</code>, <code>power_button_long_press</code>, <code>claude_api_server</code> 등 15개 이상</td><td><code>d42\fm.java:66-236</code>, <code>d63\f.java:136</code> (REPORT.md §6 참조)</td></tr>
+<tr><td>텔레메트리</td><td>Sentry DSN 하드코딩, Datadog RUM 인프라 존재</td><td><code>j56\c4.java:191</code>, <code>d43\bk.java:741</code></td></tr>
+<tr><td>미관측</td><td>OAID / AdvertisingId / IMEI / MAC / 위치 / getInstalledPackages 직접 호출은 소스상 없음</td><td>REPORT.md §8</td></tr>
+</tbody></table>
+<h2>보고서 구성</h2><p class="note">아래 파일은 모두 이 저장소에 있으며 GitHub에서 렌더링됩니다.</p><table class="files"><thead><tr><th>파일</th><th>내용</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/README.ko.md">README.ko.md</a></td><td>한국어 개요</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/REPORT.md">REPORT.md</a></td><td>본보고서(531줄, 중국어): 핵심 발견, 샘플 검증, Manifest 요점, Sift, 신뢰 기기 / Play Integrity, Sentry / Datadog, 시스템 설정 읽기 목록, UNKNOWN, 재현 절차</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block2_trusted_device.md">block2_trusted_device.md</a></td><td>블록 2 · 신뢰 기기 재인증: 5개 엔드포인트 순서, Keystore 별칭 / 알고리즘 / StrongBox 폴백, 로컬 저장</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block3_play_integrity.md">block3_play_integrity.md</a></td><td>블록 3 · Play Integrity: Classic / Standard 두 채널, requestHash, 클라우드 프로젝트 번호 90637372055, 원격 플래그, 실패 시 폴백, hcaptcha 필드</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block4_login_session.md">block4_login_session.md</a></td><td>블록 4 · 로그인 / 세션: send_magic_link → verify_magic_link 3단계 흐름, DTO, 쿠키 저장, 재인증 진입점</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block5_signals.md">block5_signals.md</a></td><td>블록 5 · 기기 신호 레지스트리: h44.l 29개 케이스, f47.dp3.B4 44개 등록 키, 단일 호출자 h47.z.B</td></tr>
+<tr><td><a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/block6_sift_payload.md">block6_sift_payload.md</a></td><td>블록 6 · Sift 이벤트 payload: 두 가지 이벤트, 데이터 모델, android_id / user_id 출처, 옵트아웃 체인, 전송 타이밍</td></tr>
+</tbody></table>
+<h2>방법</h2><p>jadx 1.5.7 전체 디컴파일(69,967개 파일, rc=3, 오류 1,419건) + 단일 클래스 --show-bad-code 재디컴파일 + androguard 4.1.4 바이트코드 검증. 모든 결론에 클래스:줄번호 또는 명령 인덱스를 표기합니다.</p>
+<h2>범위와 미해결 항목</h2><p>정적 분석만 수행했으며 네트워크 측 증거나 런타임 증거는 없습니다. '미관측'은 정적 소스에서 발견되지 않았다는 의미이며 런타임에 존재하지 않음을 뜻하지 않습니다. 각 블록의 UNKNOWN 목록은 그대로 유지합니다.</p>
+</main>
+<footer><div><a href="https://github.com/lingxueji587-bot/claude-android-forensics">GitHub repository</a> · <a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/LICENSE">Apache License 2.0</a> · <a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/REPORT.md">REPORT.md</a></div><div>static analysis · not a runtime test · sample 1.261225.19</div></footer>
+</div><script>
+(function(){var btns=[].slice.call(document.querySelectorAll('.langs button'));var panels=[].slice.call(document.querySelectorAll('.panel'));function go(l){btns.forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-lang')===l?'true':'false');});panels.forEach(function(p){p.classList.toggle('on',p.id==='p-'+l);});document.documentElement.lang=({'zh':'zh-CN','en':'en','ja':'ja','ko':'ko'})[l]||'en';try{history.replaceState(null,'','#'+l);}catch(e){} }btns.forEach(function(b){b.addEventListener('click',function(){go(b.getAttribute('data-lang'));});});var h=(location.hash||'').replace('#','');if(['zh','en','ja','ko'].indexOf(h)>=0)go(h);})();
+</script></body></html>

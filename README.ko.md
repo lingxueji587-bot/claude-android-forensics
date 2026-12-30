@@ -4,6 +4,8 @@
 
 언어: [简体中文](README.md) ｜ [English](README.en.md) ｜ [日本語](README.ja.md) ｜ [한국어](README.ko.md)
 
+🌐 온라인 보기(다국어, GitHub Pages): [lingxueji587-bot.github.io/claude-android-forensics](https://lingxueji587-bot.github.io/claude-android-forensics/)
+
 Claude for Android(`com.anthropic.claude`) **1.261225.19** 정적 분석 보고서입니다. 앱이 어떤 기기 정보와 시스템 설정을 읽는지, 제3자(Sift Science)와 자체 엔드포인트로 무엇을 보고하는지, 기기 무결성과 신뢰 기기 흐름이 어떻게 동작하는지 정리했습니다.
 
 > **정적 분석만 수행**: APK를 실행하지 않았고, 트래픽 캡처도 하지 않았으며, 계정 로그인도 하지 않았습니다. 결론은 샘플 1.261225.19에만 적용됩니다.

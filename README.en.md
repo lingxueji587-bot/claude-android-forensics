@@ -4,6 +4,8 @@
 
 Languages: [简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
+🌐 Online version (multilingual, GitHub Pages): [lingxueji587-bot.github.io/claude-android-forensics](https://lingxueji587-bot.github.io/claude-android-forensics/)
+
 A static analysis of Claude for Android (`com.anthropic.claude`) **1.261225.19**: what device and system settings it reads, what it reports to a third party (Sift Science) and to Anthropic's own endpoints, and how device integrity and trusted-device flows work.
 
 > **Static analysis only**: the APK was not run, no traffic was captured, no account was used. Findings apply to sample 1.261225.19 only.

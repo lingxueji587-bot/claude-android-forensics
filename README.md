@@ -4,6 +4,8 @@
 
 语言：[简体中文](README.md) ｜ [English](README.en.md) ｜ [日本語](README.ja.md) ｜ [한국어](README.ko.md)
 
+🌐 在线查看（多语言，GitHub Pages）：[lingxueji587-bot.github.io/claude-android-forensics](https://lingxueji587-bot.github.io/claude-android-forensics/)
+
 对 Claude for Android（`com.anthropic.claude`）**1.261225.19** 的静态逆向整理：它读取了哪些设备与系统设置、向第三方（Sift Science）和自家接口上报了什么、设备完整性与可信设备链路如何工作。
 
 > **只做静态分析**：未运行 APK、未抓包、未登录账号；结论只对样本 1.261225.19 成立。
