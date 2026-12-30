@@ -48,6 +48,16 @@ jadx 1.5.7 による全量デコンパイル（69,967 ファイル、rc=3、エ�
 - 各ブロックの UNKNOWN はそのまま残しています。
 - 本レポートに引用された Google API キーと Sentry DSN は公開 APK に埋め込まれた文字列で、証拠の追跡用です。
 
+## 関連する公開研究
+
+第三者の独立した調査です。サンプルは **1.261218.19**（本報告より 7 build 前、split も異なる）で、相互裏付けの参照のみに用い、結論を項目ごとには適用しません。
+
+- [LiteLoaderCC/LiteloaderCC · android/REPORT-1.261218.19.md](https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/android/REPORT-1.261218.19.md) — Claude Android 1.261218.19 のアカウント制限・端末報告・プライバシー調査（デスクトップ/CLI/Android 比較、権限一覧、ネイティブライブラリ確認）。
+- [LiteLoaderCC/claude-risk-control-report](https://github.com/LiteLoaderCC/claude-risk-control-report) — リスク管理報告の開示：Play Integrity は独立した経路（`h83.d.C`、クラウドプロジェクト番号 90637372055、トークン取得失敗でもリクエスト送信）。
+
+本報告で確認した一致点：クラウドプロジェクト番号 90637372055、`h83.d.C`、取得失敗でもリクエストは止まらずサーバーが判定、`device_check_token` は Sift / Play Integrity と別の 3 経路、Sift は 8 件 / 約 1 分でバッチ送信し端末情報は 1 時間重複排除。
+
+
 ## ライセンス
 
 Apache License 2.0。[`LICENSE`](LICENSE) を参照。

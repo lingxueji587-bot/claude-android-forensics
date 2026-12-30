@@ -73,6 +73,10 @@ footer{margin-top:42px;color:var(--mut);font-size:13px;border-top:1px solid var(
 </tbody></table>
 <h2>方法</h2><p>jadx 1.5.7 全量反编译（69,967 个 .java，rc=3，1,419 处错误）+ 单类 --show-bad-code 补解 + androguard 4.1.4 字节码核对（分支、switch、指令索引）。每个结论标到 类名:行号 或字节码指令索引。</p>
 <h2>边界与未解项</h2><p>纯静态分析：无网络侧证据、无运行时验证；「未观测」只表示静态源码中未发现，不代表运行时一定不存在。各分块 UNKNOWN 列表原样保留。报告中出现的 Google API key 与 Sentry DSN 均为 APK 内嵌字符串，仅用于证据定位。</p>
+<h2>相关公开研究</h2>
+<p class="note">第三方独立工作，样本为 1.261218.19（比本报告早 7 个 build、split 不同），仅作互证参照，不逐条套用结论。</p>
+<ul class="sample"><li><a href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/android/REPORT-1.261218.19.md">LiteLoaderCC/LiteloaderCC · android/REPORT-1.261218.19.md</a> — Claude Android 1.261218.19 账号限制、设备上报与隐私调研；三端横比、权限清单、原生库复核。</li><li><a href="https://github.com/LiteLoaderCC/claude-risk-control-report">LiteLoaderCC/claude-risk-control-report</a> — 风控上报披露：Play Integrity 独立链路（h83.d.C、云项目号 90637372055、取令牌失败仍发请求）。</li></ul>
+<p class="note">本文已核的互证点：云项目号 90637372055、h83.d.C、失败不阻断由服务端裁决、device_check_token 与 Sift / Play Integrity 是三条独立链路、Sift 8 条 / 1 分钟批与设备信息 1 小时去重。</p>
 </main>
 <main class="panel" id="p-en" lang="en" role="tabpanel">
 <h1>Claude for Android 1.261225.19 — Static Reverse Engineering Report</h1>
@@ -107,6 +111,10 @@ footer{margin-top:42px;color:var(--mut);font-size:13px;border-top:1px solid var(
 </tbody></table>
 <h2>Method</h2><p>jadx 1.5.7 full decompilation (69,967 .java files, rc=3, 1,419 errors) + single-class --show-bad-code re-decompilation + androguard 4.1.4 bytecode verification. Every claim cites class:line or a bytecode instruction index.</p>
 <h2>Scope and unknowns</h2><p>Static only: no network-side or runtime evidence. "Not observed" means not found in static source, not proof of absence at runtime. UNKNOWN lists from each block are kept as-is. The Google API key and Sentry DSN quoted in reports are strings embedded in the public APK, kept for evidence traceability.</p>
+<h2>Related public research</h2>
+<p class="note">Independent third-party work on sample 1.261218.19 (7 builds earlier, different splits); cited for cross-corroboration only.</p>
+<ul class="sample"><li><a href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/android/REPORT-1.261218.19.md">LiteLoaderCC/LiteloaderCC · android/REPORT-1.261218.19.md</a> — account restrictions, device reporting and privacy review of Claude Android 1.261218.19; desktop/CLI/Android comparison, permission inventory, native-library review.</li><li><a href="https://github.com/LiteLoaderCC/claude-risk-control-report">LiteLoaderCC/claude-risk-control-report</a> — risk-control reporting disclosure: Play Integrity as its own chain (h83.d.C, cloud project 90637372055, requests still sent when minting fails).</li></ul>
+<p class="note">Points verified against this report: cloud project 90637372055, h83.d.C, mint failure never blocks the request (server decides), device_check_token is separate from Sift and Play Integrity, Sift batches 8 events / ~1 min with 1 h dedupe for device properties.</p>
 </main>
 <main class="panel" id="p-ja" lang="ja" role="tabpanel">
 <h1>Claude for Android 1.261225.19 静的リバースエンジニアリング報告</h1>
@@ -141,6 +149,10 @@ footer{margin-top:42px;color:var(--mut);font-size:13px;border-top:1px solid var(
 </tbody></table>
 <h2>方法</h2><p>jadx 1.5.7 全量デコンパイル（69,967 ファイル、rc=3、エラー 1,419 件）＋単一クラス --show-bad-code 再デコンパイル＋ androguard 4.1.4 バイトコード照合。各結論に クラス:行番号 または命令インデックスを付記。</p>
 <h2>範囲と未解決項目</h2><p>静的解析のみで、通信キャプチャや実行時の証拠はありません。「未観測」は静的ソース上で見つからなかったことを意味し、実行時に存在しない証明ではありません。各ブロックの UNKNOWN はそのまま残しています。</p>
+<h2>関連する公開研究</h2>
+<p class="note">第三者の独立した調査です。サンプルは 1.261218.19（本報告より 7 build 前、split も異なる）で、相互裏付けの参照のみに用います。</p>
+<ul class="sample"><li><a href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/android/REPORT-1.261218.19.md">LiteLoaderCC/LiteloaderCC · android/REPORT-1.261218.19.md</a> — Claude Android 1.261218.19 のアカウント制限・端末報告・プライバシー調査（デスクトップ/CLI/Android 比較、権限一覧、ネイティブライブラリ確認）。</li><li><a href="https://github.com/LiteLoaderCC/claude-risk-control-report">LiteLoaderCC/claude-risk-control-report</a> — リスク管理報告の開示：Play Integrity は独立した経路（h83.d.C、クラウドプロジェクト番号 90637372055、トークン取得失敗でもリクエスト送信）。</li></ul>
+<p class="note">本報告で確認した一致点：クラウドプロジェクト番号 90637372055、h83.d.C、取得失敗でもリクエストは止まらずサーバーが判定、device_check_token は Sift / Play Integrity と別の 3 経路、Sift は 8 件 / 約 1 分でバッチ送信し端末情報は 1 時間重複排除。</p>
 </main>
 <main class="panel" id="p-ko" lang="ko" role="tabpanel">
 <h1>Claude for Android 1.261225.19 정적 리버스 엔지니어링 보고서</h1>
@@ -175,6 +187,10 @@ footer{margin-top:42px;color:var(--mut);font-size:13px;border-top:1px solid var(
 </tbody></table>
 <h2>방법</h2><p>jadx 1.5.7 전체 디컴파일(69,967개 파일, rc=3, 오류 1,419건) + 단일 클래스 --show-bad-code 재디컴파일 + androguard 4.1.4 바이트코드 검증. 모든 결론에 클래스:줄번호 또는 명령 인덱스를 표기합니다.</p>
 <h2>범위와 미해결 항목</h2><p>정적 분석만 수행했으며 네트워크 측 증거나 런타임 증거는 없습니다. '미관측'은 정적 소스에서 발견되지 않았다는 의미이며 런타임에 존재하지 않음을 뜻하지 않습니다. 각 블록의 UNKNOWN 목록은 그대로 유지합니다.</p>
+<h2>관련 공개 연구</h2>
+<p class="note">제3자의 독립 조사이며 샘플은 1.261218.19(본 보고서보다 7 build 이전, split 도 다름)입니다. 상호 검증 참고용으로만 인용합니다.</p>
+<ul class="sample"><li><a href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/android/REPORT-1.261218.19.md">LiteLoaderCC/LiteloaderCC · android/REPORT-1.261218.19.md</a> — Claude Android 1.261218.19 계정 제한·기기 보고·프라이버시 조사(데스크톱/CLI/Android 비교, 권한 목록, 네이티브 라이브러리 검토).</li><li><a href="https://github.com/LiteLoaderCC/claude-risk-control-report">LiteLoaderCC/claude-risk-control-report</a> — 리스크 관리 보고 공개: Play Integrity 는 별도 경로(h83.d.C, 클라우드 프로젝트 번호 90637372055, 토큰 발급 실패에도 요청 전송).</li></ul>
+<p class="note">본 보고서에서 확인한 일치점: 클라우드 프로젝트 번호 90637372055, h83.d.C, 발급 실패는 요청을 막지 않고 서버가 판단, device_check_token 은 Sift·Play Integrity 와 별개의 세 경로, Sift 는 8건 / 약 1분 배치 전송 및 기기 정보 1시간 중복 제거.</p>
 </main>
 <footer><div><a href="https://github.com/lingxueji587-bot/claude-android-forensics">GitHub repository</a> · <a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/LICENSE">Apache License 2.0</a> · <a href="https://github.com/lingxueji587-bot/claude-android-forensics/blob/main/REPORT.md">REPORT.md</a></div><div>static analysis · not a runtime test · sample 1.261225.19</div></footer>
 </div><script>

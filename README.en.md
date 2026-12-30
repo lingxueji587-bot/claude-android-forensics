@@ -50,6 +50,16 @@ A static analysis of Claude for Android (`com.anthropic.claude`) **1.261225.19**
 - UNKNOWN lists from each block are kept as-is.
 - The Google API key and Sentry DSN quoted in reports are strings embedded in the public APK, kept for evidence traceability.
 
+## Related public research
+
+Independent third-party work on sample **1.261218.19** (7 builds earlier, different splits); cited for cross-corroboration only, not applied item by item.
+
+- [LiteLoaderCC/LiteloaderCC · android/REPORT-1.261218.19.md](https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/android/REPORT-1.261218.19.md) — account restrictions, device reporting and privacy review of Claude Android 1.261218.19; desktop/CLI/Android comparison, permission inventory, native-library review.
+- [LiteLoaderCC/claude-risk-control-report](https://github.com/LiteLoaderCC/claude-risk-control-report) — risk-control reporting disclosure: Play Integrity as its own chain (`h83.d.C`, cloud project 90637372055, requests still sent when minting fails).
+
+Points we verified against this report: cloud project 90637372055, `h83.d.C`, mint failure never blocks the request (server decides), `device_check_token` is separate from Sift and Play Integrity, Sift batching at 8 events / ~1 min with 1 h dedupe for device properties.
+
+
 ## License
 
 Apache License 2.0 — see [`LICENSE`](LICENSE).

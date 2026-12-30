@@ -50,6 +50,16 @@
 - 各分块的 UNKNOWN 列表原样保留（如 `c14.b4.B1` 1504 units 未解、`k75\t.B` 未解、局部字段映射待确认）。
 - 报告中出现的 Google API key 与 Sentry DSN 均为 APK 内嵌字符串，仅用于证据定位。
 
+## 相关公开研究
+
+第三方独立工作，样本为 **1.261218.19**（比本报告早 7 个 build、split 不同），仅作互证参照，结论不逐条套用。
+
+- [LiteLoaderCC/LiteloaderCC · android/REPORT-1.261218.19.md](https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/android/REPORT-1.261218.19.md) — Claude Android 1.261218.19 账号限制、设备上报与隐私调研；三端横比、权限清单、原生库复核。
+- [LiteLoaderCC/claude-risk-control-report](https://github.com/LiteLoaderCC/claude-risk-control-report) — 风控上报披露：Play Integrity 独立链路（`h83.d.C`、云项目号 90637372055、取令牌失败仍发请求）。
+
+已在本文核过的互证点：云项目号 90637372055、`h83.d.C`、失败不阻断由服务端裁决、`device_check_token` 与 Sift / Play Integrity 是三条独立链路、Sift 阈值 8 条 / 1 分钟与设备信息 1 小时去重。
+
+
 ## 许可
 
 Apache License 2.0，见 [`LICENSE`](LICENSE)。

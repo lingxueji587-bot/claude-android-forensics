@@ -48,6 +48,16 @@ jadx 1.5.7 전체 디컴파일(69,967개 파일, rc=3, 오류 1,419건) + 단일
 - 각 블록의 UNKNOWN 목록은 그대로 유지합니다.
 - 보고서에 인용된 Google API 키와 Sentry DSN은 공개 APK에 내장된 문자열로, 증거 추적용입니다.
 
+## 관련 공개 연구
+
+제3자의 독립 조사이며 샘플은 **1.261218.19**(본 보고서보다 7 build 이전, split 도 다름)입니다. 상호 검증 참고용으로만 인용하며 결론을 항목별로 그대로 적용하지 않습니다.
+
+- [LiteLoaderCC/LiteloaderCC · android/REPORT-1.261218.19.md](https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/android/REPORT-1.261218.19.md) — Claude Android 1.261218.19 계정 제한·기기 보고·프라이버시 조사(데스크톱/CLI/Android 비교, 권한 목록, 네이티브 라이브러리 검토).
+- [LiteLoaderCC/claude-risk-control-report](https://github.com/LiteLoaderCC/claude-risk-control-report) — 리스크 관리 보고 공개: Play Integrity 는 별도 경로(`h83.d.C`, 클라우드 프로젝트 번호 90637372055, 토큰 발급 실패에도 요청 전송).
+
+본 보고서에서 확인한 일치점: 클라우드 프로젝트 번호 90637372055, `h83.d.C`, 발급 실패는 요청을 막지 않고 서버가 판단, `device_check_token` 은 Sift·Play Integrity 와 별개의 세 경로, Sift 는 8건 / 약 1분 배치 전송 및 기기 정보 1시간 중복 제거.
+
+
 ## 라이선스
 
 Apache License 2.0 — [`LICENSE`](LICENSE) 참조.
